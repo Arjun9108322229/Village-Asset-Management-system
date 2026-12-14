@@ -1,0 +1,257 @@
+/* VAMS — Village Asset Management System Stylesheet */
+:root {
+  --vams-navy: #0f2d52;
+  --vams-navy-dark: #091e3a;
+  --vams-saffron: #ff9933;
+  --vams-green: #138808;
+  --vams-bg: #f4f6f9;
+  --vams-soft: #eef3f9;
+  --vams-border: #dee2e6;
+  --vams-sidebar-width: 260px;
+}
+
+body {
+  background-color: var(--vams-bg);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif;
+  color: #212529;
+}
+
+.bg-vams-navy {
+  background-color: var(--vams-navy) !important;
+}
+
+.text-vams-navy {
+  color: var(--vams-navy) !important;
+}
+
+.bg-vams-soft {
+  background-color: var(--vams-soft) !important;
+}
+
+.btn-vams-primary {
+  background-color: var(--vams-navy);
+  border-color: var(--vams-navy);
+  color: #ffffff;
+}
+
+.btn-vams-primary:hover,
+.btn-vams-primary:focus {
+  background-color: var(--vams-navy-dark);
+  border-color: var(--vams-navy-dark);
+  color: #ffffff;
+}
+
+/* Subtle Tricolor Accent Bar */
+.vams-accent-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+  z-index: 1050;
+}
+
+.vams-accent-bar .accent-saffron {
+  flex: 1;
+  background-color: var(--vams-saffron);
+}
+
+.vams-accent-bar .accent-white {
+  flex: 1;
+  background-color: #ffffff;
+}
+
+.vams-accent-bar .accent-green {
+  flex: 1;
+  background-color: var(--vams-green);
+}
+
+/* Login Page */
+.vams-login-body {
+  background: linear-gradient(180deg, #eef3f9 0%, #f4f6f9 100%);
+}
+
+.vams-login-card {
+  border-radius: 0.5rem;
+  border: 1px solid var(--vams-border);
+}
+
+.vams-brand-emblem {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main App Layout */
+.vams-wrapper {
+  display: flex;
+  min-height: 100vh;
+  padding-top: 4px;
+}
+
+.vams-sidebar {
+  width: var(--vams-sidebar-width);
+  min-width: var(--vams-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 4px;
+  height: calc(100vh - 4px);
+  overflow-y: auto;
+  z-index: 1035;
+  transition: transform 0.25s ease;
+}
+
+.vams-nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 0.375rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.vams-nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.vams-nav-link.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.18);
+  border-left: 3px solid var(--vams-saffron);
+  font-weight: 600;
+}
+
+.vams-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vams-topbar {
+  top: 4px;
+  z-index: 1020;
+}
+
+.vams-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}
+
+.vams-card {
+  border: 1px solid var(--vams-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(15, 45, 82, 0.04);
+}
+
+.vams-kpi-card {
+  border-left: 4px solid var(--vams-navy);
+}
+
+.vams-kpi-card.kpi-green { border-left-color: var(--vams-green); }
+.vams-kpi-card.kpi-saffron { border-left-color: var(--vams-saffron); }
+.vams-kpi-card.kpi-danger { border-left-color: #dc3545; }
+.vams-kpi-card.kpi-info { border-left-color: #0d6efd; }
+
+/* Status & Condition Badges */
+.badge-condition-excellent { background-color: #d1e7dd; color: #0f5132; }
+.badge-condition-good { background-color: #cfe2ff; color: #084298; }
+.badge-condition-needs { background-color: #fff3cd; color: #664d03; }
+.badge-condition-critical { background-color: #f8d7da; color: #842029; }
+
+.badge-status-functional { background-color: #d1e7dd; color: #0f5132; }
+.badge-status-maintenance { background-color: #fff3cd; color: #664d03; }
+.badge-status-damaged { background-color: #f8d7da; color: #842029; }
+.badge-status-inactive { background-color: #e2e3e5; color: #41464b; }
+
+/* QR Tag Print Box */
+.vams-qr-card {
+  display: inline-block;
+  border: 2px solid var(--vams-navy);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  background: #ffffff;
+  max-width: 300px;
+}
+
+.vams-qr-box canvas,
+.vams-qr-box img {
+  margin: 0 auto;
+  display: block;
+}
+
+/* Mobile Responsive Sidebar */
+.vams-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1030;
+}
+
+@media (max-width: 991.98px) {
+  .vams-sidebar {
+    position: fixed;
+    left: 0;
+    top: 4px;
+    transform: translateX(-100%);
+  }
+  .vams-sidebar.show {
+    transform: translateX(0);
+  }
+  .vams-sidebar-backdrop.show {
+    display: block;
+  }
+}
+
+/* Print QR styling */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #qrPrintArea, #qrPrintArea * {
+    visibility: visible;
+  }
+  #qrPrintArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Field & Map Usability Upgrades */
+.vams-pin-map {
+  height: 230px;
+  width: 100%;
+  border-radius: 0.375rem;
+  border: 1px solid var(--vams-border);
+}
+
+.vams-map-crosshair {
+  cursor: crosshair !important;
+}
+
+.vams-photo-thumb {
+  max-height: 110px;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: 0.375rem;
+  border: 1px solid var(--vams-border);
+}
+
+.vams-evidence-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background-color: #f8f9fa;
+  border-radius: 0.375rem;
+  border: 1px solid var(--vams-border);
+}
+

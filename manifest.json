@@ -1,0 +1,18 @@
+{
+  "name": "VAMS — Village Asset Management System",
+  "short_name": "VAMS",
+  "description": "Gram Panchayat Administration Portal for Village Asset Registry, Mapping, QR Tagging, and Maintenance Tracking.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f2d52",
+  "icons": [
+    {
+      "src": "assets/icons/vams-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

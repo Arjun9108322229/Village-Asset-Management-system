@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f2d52">
+  <title>VAMS — Village Asset Management System</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/vams-icon.svg" type="image/svg+xml">
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Subtle Top Tricolor Accent Bar -->
+  <div class="vams-accent-bar fixed-top">
+    <span class="accent-saffron"></span>
+    <span class="accent-white"></span>
+    <span class="accent-green"></span>
+  </div>
+
+  <div class="vams-wrapper">
+    <!-- Sidebar (Desktop & Mobile Offcanvas) -->
+    <aside id="vamsSidebar" class="vams-sidebar bg-vams-navy text-white" aria-label="Sidebar Navigation">
+      <div class="vams-sidebar-header d-flex align-items-center justify-content-between px-3 py-3 border-bottom border-white border-opacity-10">
+        <div class="d-flex align-items-center gap-2">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="64" height="64" rx="10" fill="rgba(255,255,255,0.12)"/>
+            <path d="M32 10L10 22H54L32 10Z" fill="#FF9933"/>
+            <rect x="14" y="24" width="36" height="4" fill="#FFFFFF"/>
+            <rect x="17" y="30" width="5" height="18" fill="#FFFFFF"/>
+            <rect x="29.5" y="30" width="5" height="18" fill="#FFFFFF"/>
+            <rect x="42" y="30" width="5" height="18" fill="#FFFFFF"/>
+            <rect x="12" y="48" width="40" height="5" rx="1" fill="#138808"/>
+          </svg>
+          <div>
+            <div class="fw-bold lh-1 fs-5">VAMS</div>
+            <div class="small opacity-75" style="font-size: 0.7rem;" data-i18n="app_subtitle">Gram Panchayat Administration Portal</div>
+          </div>
+        </div>
+        <button class="btn btn-sm text-white d-lg-none" id="closeSidebarBtn" aria-label="Close sidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <nav class="vams-nav py-3 px-2">
+        <ul class="nav flex-column gap-1" id="sidebarNavList">
+          <li class="nav-item">
+            <a href="#dashboard" class="nav-link vams-nav-link active" data-section="dashboard">
+              <i class="bi bi-speedometer2"></i>
+              <span data-i18n="nav_dashboard">Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#assets" class="nav-link vams-nav-link" data-section="assets">
+              <i class="bi bi-building-gear"></i>
+              <span data-i18n="nav_assets">Asset Registry</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#map" class="nav-link vams-nav-link" data-section="map">
+              <i class="bi bi-geo-alt"></i>
+              <span data-i18n="nav_map">Village Asset Map</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#qr" class="nav-link vams-nav-link" data-section="qr">
+              <i class="bi bi-qr-code-scan"></i>
+              <span data-i18n="nav_qr">QR Identification</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#maintenance" class="nav-link vams-nav-link" data-section="maintenance">
+              <i class="bi bi-tools"></i>
+              <span data-i18n="nav_maintenance">Maintenance Management</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#health" class="nav-link vams-nav-link" data-section="health">
+              <i class="bi bi-heart-pulse"></i>
+              <span data-i18n="nav_health">Asset Health</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#notifications" class="nav-link vams-nav-link d-flex justify-content-between align-items-center" data-section="notifications">
+              <span><i class="bi bi-bell"></i> <span data-i18n="nav_notifications">Notifications</span></span>
+              <span class="badge bg-warning text-dark rounded-pill d-none" id="sidebarNotifBadge">0</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#reports" class="nav-link vams-nav-link" data-section="reports">
+              <i class="bi bi-file-earmark-bar-graph"></i>
+              <span data-i18n="nav_reports">Reports &amp; Analytics</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#settings" class="nav-link vams-nav-link" data-section="settings">
+              <i class="bi bi-gear"></i>
+              <span data-i18n="nav_settings">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="vams-sidebar-footer p-3 mt-auto border-top border-white border-opacity-10 small opacity-75">
+        <div class="fw-semibold" id="sidebarPanchayatName">Nandigrama Gram Panchayat</div>
+        <div style="font-size: 0.72rem;" data-i18n="prototype_disclaimer">Independent Academic Prototype • Fictional Demonstration Data Only</div>
+      </div>
+    </aside>
+
+    <!-- Sidebar Backdrop for mobile -->
+    <div id="sidebarBackdrop" class="vams-sidebar-backdrop d-lg-none"></div>
+
+    <!-- Main Area -->
+    <div class="vams-main">
+      <!-- Top Navigation Bar -->
+      <header class="vams-topbar bg-white border-bottom sticky-top px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" id="openSidebarBtn" aria-label="Open navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div class="d-none d-sm-block">
+            <span class="fw-bold text-vams-navy" data-i18n="app_full_name">Village Asset Management System</span>
+          </div>
+        </div>
+
+        <!-- Global Search -->
+        <div class="vams-topbar-search flex-grow-1 mx-2" style="max-width: 340px;">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" id="globalSearchInput" class="form-control bg-light border-start-0" data-i18n-placeholder="global_search_placeholder" placeholder="Search assets by ID or name...">
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <!-- Language Selector -->
+          <select id="langSelect" class="form-select form-select-sm w-auto" aria-label="Select language">
+            <option value="en">EN</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+
+          <!-- Notification Bell -->
+          <button class="btn btn-light btn-sm position-relative border" id="topbarNotifBtn" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="topbarNotifBadge">0</span>
+          </button>
+
+          <!-- Admin Profile -->
+          <div class="d-none d-md-flex align-items-center gap-2 border-start ps-3">
+            <div class="vams-avatar bg-vams-navy text-white rounded-circle d-flex align-items-center justify-content-center fw-bold">A</div>
+            <div class="lh-sm">
+              <div class="small fw-semibold" id="adminDisplayName">Administrator</div>
+              <div class="text-muted" style="font-size: 0.7rem;" data-i18n="role_admin">Panchayat Admin</div>
+            </div>
+          </div>
+
+          <!-- Logout -->
+          <button class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1" id="logoutBtn">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-sm-inline" data-i18n="logout">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="p-3 p-lg-4 flex-grow-1">
+        <!-- Page Header & Breadcrumb -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <h2 class="h4 fw-bold text-vams-navy mb-0" id="pageTitle" data-i18n="nav_dashboard">Dashboard</h2>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="#dashboard" class="text-decoration-none" data-i18n="home">Home</a></li>
+                <li class="breadcrumb-item active" id="pageBreadcrumb" aria-current="page" data-i18n="nav_dashboard">Dashboard</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="small text-muted d-flex align-items-center gap-2">
+            <span class="badge bg-vams-soft text-vams-navy border" data-i18n="demo_data_badge">Fictional Demonstration Data</span>
+          </div>
+        </div>
+
+        <!-- ==================== SECTION: DASHBOARD ==================== -->
+        <section id="section-dashboard" class="vams-section">
+          <!-- KPI Cards -->
+          <div class="row g-3 mb-4" id="dashboardKpiRow"></div>
+
+          <!-- Charts Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-5">
+              <div class="card vams-card h-100">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="chart_category_dist">Asset Distribution by Category</div>
+                <div class="card-body"><canvas id="categoryChart" height="240"></canvas></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="card vams-card h-100">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="chart_condition_dist">Asset Condition</div>
+                <div class="card-body d-flex align-items-center justify-content-center"><canvas id="conditionChart" height="240"></canvas></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="card vams-card h-100">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="chart_monthly_exp">Monthly Maintenance Expenditure (₹)</div>
+                <div class="card-body"><canvas id="expenditureChart" height="240"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity & Alerts Row -->
+          <div class="row g-3">
+            <div class="col-12 col-lg-6">
+              <div class="card vams-card h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold text-vams-navy" data-i18n="recent_assets">Recent Asset Registrations</span>
+                  <button class="btn btn-sm btn-link text-decoration-none p-0" data-goto="assets" data-i18n="view_all">View All</button>
+                </div>
+                <div class="card-body p-0" id="recentAssetsList"></div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <div class="card vams-card h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold text-vams-navy" data-i18n="recent_maintenance">Recent Maintenance Activities</span>
+                  <button class="btn btn-sm btn-link text-decoration-none p-0" data-goto="maintenance" data-i18n="view_all">View All</button>
+                </div>
+                <div class="card-body p-0" id="recentMaintenanceList"></div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <div class="card vams-card h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold text-vams-navy" data-i18n="upcoming_reminders">Upcoming Maintenance &amp; Inspection Reminders</span>
+                  <button class="btn btn-sm btn-link text-decoration-none p-0" data-goto="notifications" data-i18n="view_all">View All</button>
+                </div>
+                <div class="card-body p-0" id="upcomingRemindersList"></div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <div class="card vams-card h-100 border-danger-subtle">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold text-danger"><i class="bi bi-exclamation-triangle me-1"></i><span data-i18n="critical_alerts">Critical Asset Alerts</span></span>
+                  <button class="btn btn-sm btn-link text-decoration-none p-0" data-goto="health" data-i18n="view_all">View All</button>
+                </div>
+                <div class="card-body p-0" id="criticalAlertsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: ASSET REGISTRY ==================== -->
+        <section id="section-assets" class="vams-section d-none">
+          <div class="card vams-card mb-3">
+            <div class="card-body">
+              <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-3">
+                  <label class="form-label small fw-semibold" data-i18n="search">Search</label>
+                  <input type="search" id="assetSearchInput" class="form-control form-control-sm" data-i18n-placeholder="search_assets_placeholder" placeholder="ID, name, village...">
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-semibold" data-i18n="category">Category</label>
+                  <select id="assetFilterCategory" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-semibold" data-i18n="condition">Condition</label>
+                  <select id="assetFilterCondition" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-semibold" data-i18n="status">Status</label>
+                  <select id="assetFilterStatus" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-6 col-md-3 d-flex gap-2 justify-content-md-end">
+                  <select id="assetSortSelect" class="form-select form-select-sm" aria-label="Sort">
+                    <option value="id_asc" data-i18n="sort_id_asc">ID (A-Z)</option>
+                    <option value="name_asc" data-i18n="sort_name_asc">Name (A-Z)</option>
+                    <option value="value_desc" data-i18n="sort_value_desc">Value (High-Low)</option>
+                    <option value="inspection_asc" data-i18n="sort_insp_asc">Next Inspection</option>
+                  </select>
+                  <button class="btn btn-vams-primary btn-sm text-nowrap" id="addAssetBtn">
+                    <i class="bi bi-plus-lg me-1"></i><span data-i18n="add_asset">Add Asset</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card vams-card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th data-i18n="asset_id">Asset ID</th>
+                    <th data-i18n="asset_name">Asset Name</th>
+                    <th data-i18n="category">Category</th>
+                    <th data-i18n="village">Village</th>
+                    <th data-i18n="condition">Condition</th>
+                    <th data-i18n="status">Status</th>
+                    <th data-i18n="next_inspection">Next Inspection</th>
+                    <th class="text-end" data-i18n="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="assetsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+              <div class="small text-muted" id="assetsPaginationInfo"></div>
+              <nav aria-label="Asset pagination">
+                <ul class="pagination pagination-sm mb-0" id="assetsPagination"></ul>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: VILLAGE ASSET MAP ==================== -->
+        <section id="section-map" class="vams-section d-none">
+          <div class="card vams-card mb-3">
+            <div class="card-body py-2">
+              <div class="row g-2 align-items-center">
+                <div class="col-12 col-md-4">
+                  <input type="search" id="mapSearchInput" class="form-control form-control-sm" data-i18n-placeholder="search_assets_placeholder" placeholder="Search assets on map...">
+                </div>
+                <div class="col-6 col-md-3">
+                  <select id="mapFilterCategory" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-6 col-md-3">
+                  <select id="mapFilterCondition" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-12 col-md-2 text-md-end">
+                  <button class="btn btn-outline-secondary btn-sm w-100" id="mapResetViewBtn">
+                    <i class="bi bi-crosshair me-1"></i><span data-i18n="reset_map_view">Center Map</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-lg-9">
+              <div class="card vams-card">
+                <div class="card-body p-0">
+                  <div id="villageMap" style="height: 500px; width: 100%; border-radius: 0.375rem;"></div>
+                </div>
+                <div class="card-footer bg-white small text-muted">
+                  <i class="bi bi-info-circle me-1"></i>
+                  <span data-i18n="map_fictional_note">Note: Map coordinates are fictional sample coordinates for demonstration purposes only.</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-3">
+              <div class="card vams-card mb-3">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="map_legend">Category Legend</div>
+                <div class="card-body small" id="mapLegend"></div>
+              </div>
+              <div class="card vams-card">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="missing_coords_assets">Assets Missing Coordinates</div>
+                <div class="card-body p-0 small" id="missingCoordsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: QR IDENTIFICATION ==================== -->
+        <section id="section-qr" class="vams-section d-none">
+          <div class="row g-3">
+            <div class="col-12 col-lg-5">
+              <div class="card vams-card mb-3">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="qr_lookup_title">Asset ID Lookup &amp; QR Generator</div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold" data-i18n="select_asset">Select Registered Asset</label>
+                    <select id="qrAssetSelect" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold" data-i18n="lookup_by_id">Or Enter Asset ID Manually</label>
+                    <div class="input-group input-group-sm">
+                      <input type="text" id="qrManualIdInput" class="form-control" placeholder="e.g. VAMS-AST-001">
+                      <button class="btn btn-vams-primary" id="qrLookupBtn" data-i18n="lookup">Lookup</button>
+                    </div>
+                  </div>
+                  <hr>
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="small fw-semibold" data-i18n="camera_scanner">Camera QR Scanner (Optional)</span>
+                      <button class="btn btn-outline-primary btn-sm" id="startCameraScanBtn">
+                        <i class="bi bi-camera me-1"></i><span data-i18n="start_scan">Scan QR</span>
+                      </button>
+                    </div>
+                    <div id="qrScannerContainer" class="d-none border rounded p-2 bg-light text-center">
+                      <video id="qrVideo" class="w-100 rounded mb-2" style="max-height: 220px;" playsinline></video>
+                      <button class="btn btn-sm btn-outline-danger" id="stopCameraScanBtn" data-i18n="stop_scan">Stop Camera</button>
+                    </div>
+                    <div id="qrScannerStatus" class="small text-muted mt-1"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+              <div class="card vams-card">
+                <div class="card-header bg-white fw-semibold text-vams-navy d-flex justify-content-between align-items-center">
+                  <span data-i18n="qr_preview_title">Asset QR Tag</span>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm" id="downloadQrBtn" disabled>
+                      <i class="bi bi-download me-1"></i><span data-i18n="download_png">Download PNG</span>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" id="printQrBtn" disabled>
+                      <i class="bi bi-printer me-1"></i><span data-i18n="print_qr">Print Tag</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body text-center" id="qrPreviewBody">
+                  <p class="text-muted small mb-0" data-i18n="qr_select_prompt">Select or search an asset to generate its unique QR tag.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: MAINTENANCE MANAGEMENT ==================== -->
+        <section id="section-maintenance" class="vams-section d-none">
+          <div class="card vams-card mb-3">
+            <div class="card-body">
+              <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-semibold" data-i18n="search">Search</label>
+                  <input type="search" id="maintSearchInput" class="form-control form-control-sm" data-i18n-placeholder="search_maint_placeholder" placeholder="Maintenance ID, Asset ID, personnel...">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small fw-semibold" data-i18n="status">Status</label>
+                  <select id="maintFilterStatus" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label class="form-label small fw-semibold" data-i18n="priority">Priority</label>
+                  <select id="maintFilterPriority" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-12 col-md-3 text-md-end">
+                  <button class="btn btn-vams-primary btn-sm" id="addMaintenanceBtn">
+                    <i class="bi bi-plus-lg me-1"></i><span data-i18n="add_maintenance">Add Maintenance</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card vams-card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th data-i18n="maint_id">Maint. ID</th>
+                    <th data-i18n="asset">Asset</th>
+                    <th data-i18n="maint_type">Type</th>
+                    <th data-i18n="scheduled_date">Scheduled Date</th>
+                    <th data-i18n="priority">Priority</th>
+                    <th data-i18n="status">Status</th>
+                    <th data-i18n="actual_cost">Cost (₹)</th>
+                    <th class="text-end" data-i18n="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="maintenanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: ASSET HEALTH ==================== -->
+        <section id="section-health" class="vams-section d-none">
+          <div class="alert alert-light border small mb-3">
+            <i class="bi bi-shield-check text-vams-navy me-1"></i>
+            <span data-i18n="health_rule_note">Rule-based monitoring: Suggested actions are derived deterministically from recorded asset condition and inspection due dates.</span>
+          </div>
+          <div class="row g-3 mb-4" id="healthSummaryCards"></div>
+          <div class="card vams-card">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span class="fw-semibold text-vams-navy" data-i18n="health_monitoring_table">Asset Condition &amp; Inspection Monitoring</span>
+              <select id="healthConditionFilter" class="form-select form-select-sm w-auto"></select>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th data-i18n="asset_id">Asset ID</th>
+                    <th data-i18n="asset_name">Asset Name</th>
+                    <th data-i18n="condition">Condition</th>
+                    <th data-i18n="last_inspection">Last Inspection</th>
+                    <th data-i18n="next_inspection">Next Inspection</th>
+                    <th data-i18n="suggested_action">Suggested Action</th>
+                    <th class="text-end" data-i18n="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="healthTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: NOTIFICATIONS ==================== -->
+        <section id="section-notifications" class="vams-section d-none">
+          <div class="card vams-card">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span class="fw-semibold text-vams-navy" data-i18n="notifications_center">Maintenance &amp; Inspection Notifications</span>
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" id="markAllReadBtn" data-i18n="mark_all_read">Mark All Read</button>
+                <button class="btn btn-outline-danger btn-sm" id="clearNotificationsBtn" data-i18n="clear_notifications">Clear Read / Dismissed</button>
+              </div>
+            </div>
+            <div class="list-group list-group-flush" id="notificationsList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: REPORTS & ANALYTICS ==================== -->
+        <section id="section-reports" class="vams-section d-none">
+          <div class="card vams-card mb-3">
+            <div class="card-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-5">
+                  <label class="form-label small fw-semibold" data-i18n="report_type">Report Type</label>
+                  <select id="reportTypeSelect" class="form-select form-select-sm">
+                    <option value="inventory" data-i18n="rep_inventory">Complete Asset Inventory</option>
+                    <option value="category" data-i18n="rep_category">Category-wise Asset Report</option>
+                    <option value="condition" data-i18n="rep_condition">Asset Condition Report</option>
+                    <option value="damaged" data-i18n="rep_damaged">Damaged / Critical Asset Report</option>
+                    <option value="maint_history" data-i18n="rep_maint_history">Maintenance History</option>
+                    <option value="maint_expenditure" data-i18n="rep_maint_exp">Maintenance Expenditure</option>
+                    <option value="upcoming_inspections" data-i18n="rep_upcoming_insp">Upcoming &amp; Overdue Inspections</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-7 d-flex flex-wrap gap-2 justify-content-md-end">
+                  <button class="btn btn-vams-primary btn-sm" id="downloadPdfBtn">
+                    <i class="bi bi-file-earmark-pdf me-1"></i><span data-i18n="export_pdf">Download PDF Report</span>
+                  </button>
+                  <button class="btn btn-outline-success btn-sm" id="exportAssetsCsvBtn">
+                    <i class="bi bi-filetype-csv me-1"></i><span data-i18n="export_assets_csv">Assets CSV</span>
+                  </button>
+                  <button class="btn btn-outline-success btn-sm" id="exportMaintCsvBtn">
+                    <i class="bi bi-filetype-csv me-1"></i><span data-i18n="export_maint_csv">Maintenance CSV</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card vams-card">
+            <div class="card-header bg-white fw-semibold text-vams-navy" id="reportPreviewTitle" data-i18n="report_preview">Report Preview</div>
+            <div class="card-body p-0">
+              <div id="reportSummaryBar" class="p-3 bg-light border-bottom small"></div>
+              <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0 small" id="reportPreviewTable"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION: SETTINGS ==================== -->
+        <section id="section-settings" class="vams-section d-none">
+          <div class="row g-3">
+            <div class="col-12 col-lg-7">
+              <div class="card vams-card">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="panchayat_settings">Village &amp; Portal Configuration</div>
+                <div class="card-body">
+                  <form id="settingsForm" novalidate>
+                    <div class="row g-3">
+                      <div class="col-12 col-md-6">
+                        <label class="form-label small fw-semibold" data-i18n="panchayat_name">Gram Panchayat Name (Fictional)</label>
+                        <input type="text" id="settingPanchayatName" class="form-control form-control-sm" required>
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <label class="form-label small fw-semibold" data-i18n="default_village">Default Sample Village</label>
+                        <input type="text" id="settingVillageName" class="form-control form-control-sm" required>
+                      </div>
+                      <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold" data-i18n="map_center_lat">Map Center Latitude</label>
+                        <input type="number" step="0.0001" id="settingLat" class="form-control form-control-sm" required>
+                      </div>
+                      <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold" data-i18n="map_center_lng">Map Center Longitude</label>
+                        <input type="number" step="0.0001" id="settingLng" class="form-control form-control-sm" required>
+                      </div>
+                      <div class="col-12 col-md-4">
+                        <label class="form-label small fw-semibold" data-i18n="inspection_window">Inspection Alert Window (Days)</label>
+                        <input type="number" min="1" max="90" id="settingAlertDays" class="form-control form-control-sm" required>
+                      </div>
+                    </div>
+                    <div class="mt-3">
+                      <button type="submit" class="btn btn-vams-primary btn-sm" data-i18n="save_settings">Save Settings</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+              <div class="card vams-card border-warning">
+                <div class="card-header bg-white fw-semibold text-vams-navy" data-i18n="data_management">Demonstration Data Management</div>
+                <div class="card-body small">
+                  <p class="text-muted" data-i18n="reset_demo_desc">Reset all assets, maintenance records, and notifications back to the initial fictional demonstration dataset.</p>
+                  <button class="btn btn-outline-danger btn-sm" id="resetDemoDataBtn">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i><span data-i18n="reset_demo_data">Reset Demo Data</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Add/Edit Asset Modal -->
+  <div class="modal fade" id="assetFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-vams-navy text-white">
+          <h5 class="modal-title h6" id="assetFormModalTitle" data-i18n="add_asset">Add Asset</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="assetForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="assetEditMode" value="create">
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="asset_id">Asset ID *</label>
+                <input type="text" id="assetIdInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 col-md-8">
+                <label class="form-label small fw-semibold" data-i18n="asset_name">Asset Name *</label>
+                <input type="text" id="assetNameInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="category">Category *</label>
+                <select id="assetCategoryInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="village">Village Name *</label>
+                <input type="text" id="assetVillageInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="department">Responsible Dept *</label>
+                <input type="text" id="assetDeptInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold" data-i18n="description">Description</label>
+                <textarea id="assetDescInput" class="form-control form-control-sm" rows="2"></textarea>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold" data-i18n="location">Location / Address *</label>
+                <input type="text" id="assetLocationInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" data-i18n="latitude">Latitude (Fictional)</label>
+                <input type="number" step="0.000001" id="assetLatInput" class="form-control form-control-sm" placeholder="12.9716">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" data-i18n="longitude">Longitude (Fictional)</label>
+                <input type="number" step="0.000001" id="assetLngInput" class="form-control form-control-sm" placeholder="77.5946">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" data-i18n="installation_date">Installation Date *</label>
+                <input type="date" id="assetInstallDateInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" data-i18n="estimated_value">Est. Value (₹) *</label>
+                <input type="number" min="0" id="assetValueInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" data-i18n="condition">Condition *</label>
+                <select id="assetConditionInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" data-i18n="status">Status *</label>
+                <select id="assetStatusInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="last_inspection">Last Inspection</label>
+                <input type="date" id="assetLastInspInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="next_inspection">Next Inspection</label>
+                <input type="date" id="assetNextInspInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="optional_image">Optional Image</label>
+                <input type="file" id="assetImageInput" class="form-control form-control-sm" accept="image/*">
+              </div>
+            </div>
+            <div id="assetFormError" class="alert alert-danger py-2 px-3 small mt-3 d-none"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button>
+            <button type="submit" class="btn btn-vams-primary btn-sm" data-i18n="save">Save Asset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asset Details Modal -->
+  <div class="modal fade" id="assetDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-vams-navy text-white">
+          <h5 class="modal-title h6" id="assetDetailTitle" data-i18n="asset_details">Asset Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="assetDetailBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" data-i18n="close">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Maintenance Modal -->
+  <div class="modal fade" id="maintenanceFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-vams-navy text-white">
+          <h5 class="modal-title h6" id="maintenanceFormModalTitle" data-i18n="add_maintenance">Add Maintenance Record</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="maintenanceForm" novalidate>
+          <div class="modal-body">
+            <input type="hidden" id="maintEditMode" value="create">
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="maint_id">Maintenance ID *</label>
+                <input type="text" id="maintIdInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 col-md-8">
+                <label class="form-label small fw-semibold" data-i18n="associated_asset">Associated Asset *</label>
+                <select id="maintAssetInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="maint_type">Maintenance Type *</label>
+                <select id="maintTypeInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="priority">Priority *</label>
+                <select id="maintPriorityInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="status">Status *</label>
+                <select id="maintStatusInput" class="form-select form-select-sm" required></select>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold" data-i18n="description">Description *</label>
+                <textarea id="maintDescInput" class="form-control form-control-sm" rows="2" required></textarea>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="reported_date">Reported Date *</label>
+                <input type="date" id="maintReportedInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="scheduled_date">Scheduled Date *</label>
+                <input type="date" id="maintScheduledInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="completion_date">Completion Date</label>
+                <input type="date" id="maintCompletedInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="estimated_cost">Estimated Cost (₹) *</label>
+                <input type="number" min="0" id="maintEstCostInput" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="actual_cost">Actual Cost (₹)</label>
+                <input type="number" min="0" id="maintActualCostInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold" data-i18n="assigned_personnel">Assigned Personnel *</label>
+                <input type="text" id="maintPersonnelInput" class="form-control form-control-sm" required>
+              </div>
+            </div>
+            <div id="maintFormError" class="alert alert-danger py-2 px-3 small mt-3 d-none"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button>
+            <button type="submit" class="btn btn-vams-primary btn-sm" data-i18n="save">Save Record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Action Modal -->
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title h6" id="confirmModalTitle" data-i18n="confirm_action">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small" id="confirmModalBody"></div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm" id="confirmModalOkBtn" data-i18n="confirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="vamsToastContainer"></div>
+
+  <!-- External Libraries (Stable CDNs) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.3/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Application Modules -->
+  <script src="assets/js/translations.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/notifications.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+  <script src="assets/js/assets.js"></script>
+  <script src="assets/js/maintenance.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/qr.js"></script>
+  <script src="assets/js/reports.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
